@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 Study Tracker</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .input-section {
+            padding: 30px;
+            background: #f8f9ff;
+        }
+
+        .input-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .input-group input {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .input-group button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .input-group button:hover {
+            transform: translateY(-2px);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9ff;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            font-size: 2.5em;
+            color: #4facfe;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .charts-section {
+            padding: 30px;
+            background: white;
+        }
+
+        .chart-container {
+            margin-bottom: 40px;
+            height: 400px;
+        }
+
+        .chart-container h3 {
+            margin-bottom: 20px;
+            color: #333;
+            text-align: center;
+        }
+
+        .history-section {
+            padding: 30px;
+            background: #f8f9ff;
+        }
+
+        .history-section h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .history-item {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-date {
+            font-weight: bold;
+            color: #4facfe;
+            font-size: 1.1em;
+        }
+
+        .history-details {
+            text-align: right;
+        }
+
+        .history-hours {
+            font-size: 1.5em;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .clear-btn {
+            width: 100%;
+            padding: 15px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .clear-btn:hover {
+            background: #ff5252;
+        }
+
+        @media (max-width: 768px) {
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .input-group input,
+            .input-group button {
+                min-width: 100%;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Study Tracker</h1>
+            <p>Apke daily study ka complete record rakhiye!</p>
+        </header>
+
+        <section class="input-section">
+            <h2>Aaj ka Study Add Kariye</h2>
+            <div class="input-group">
+                <input type="date" id="studyDate" required>
+                <input type="number" id="studyHours" placeholder="Ghante (Hours)" min="0" max="24" step="0.1" required>
+                <input type="text" id="studySubject" placeholder="Subject/Topic">
+                <button onclick="addStudySession()">Add Karo ✅</button>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <h3 id="todayHours">0.0h</h3>
+                <p>Aaj Tak</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="weekHours">0.0h</h3>
+                <p>Is Hafte</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="monthHours">0.0h</h3>
+                <p>Is Mahine</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="totalHours">0.0h</h3>
+                <p>Total</p>
+            </div>
+        </section>
+
+        <section class="charts-section">
+            <div class="chart-container">
+                <h3>Daily Study Hours (Pichle 30 Din)</h3>
+                <canvas id="dailyChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>Haftewar Study Hours</h3>
+                <canvas id="weeklyChart"></canvas>
+            </div>
+        </section>
+
+        <section class="history-section">
+            <h3>Recent Study Sessions</h3>
+            <div id="historyList"></div>
+            <button onclick="clearAllData()" class="clear-btn">Sab Clear Karo ❌</button>
+        </section>
+    </div>
+
+    <script>
+        let studyData = JSON.parse(localStorage.getItem('studyData')) || [];
+        let dailyChart, weeklyChart;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('studyDate').value = today;
+            updateStats();
+            renderHistory();
+            initCharts();
+        });
+
+        function addStudySession() {
+            const date = document.getElementById('studyDate').value;
+            const hours = parseFloat(document.getElementById('studyHours').value);
+            const subject = document.getElementById('studySubject').value.trim();
+
+            if (!date || !hours || hours <= 0) {
+                alert('Date aur hours sahi se enter kariye!');
+                return;
+            }
+
+            const existingIndex = studyData.findIndex(entry => entry.date === date);
+            
+            if (existingIndex !== -1) {
+                studyData[existingIndex].hours += hours;
+                if (subject) studyData[existingIndex].subject = subject;
+            } else {
+                studyData.push({
+                    date: date,
+                    hours: hours,
+                    subject: subject || 'General Study'
+                });
+            }
+
+            studyData.sort((a, b) => new Date(b.date) - new Date(a.date));
+            saveData();
+            updateStats();
+            renderHistory();
+            clearInputs();
+            alert('Study session add ho gaya! ✅');
+        }
+
+        function clearInputs() {
+            document.getElementById('studyHours').value = '';
+            document.getElementById('studySubject').value = '';
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('studyDate').value = today;
+        }
+
+        function updateStats() {
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+            const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+            const todayHours = studyData
+                .filter(entry => new Date(entry.date).toDateString() === today.toDateString())
+                .reduce((sum, entry) => sum + entry.hours, 0);
+
+            const weekHours = studyData
+                .filter(entry => new Date(entry.date) >= weekStart)
+                .reduce((sum, entry) => sum + entry.hours, 0);
+
+            const monthHours = studyData
+                .filter(entry => new Date(entry.date) >= monthStart)
+                .reduce((sum, entry) => sum + entry.hours, 0);
+
+            const totalHours = studyData.reduce((sum, entry) => sum + entry.hours, 0);
+
+            document.getElementById('todayHours').textContent = todayHours.toFixed(1) + 'h';
+            document.getElementById('weekHours').textContent = weekHours.toFixed(1) + 'h';
+            document.getElementById('monthHours').textContent = monthHours.toFixed(1) + 'h';
+            document.getElementById('totalHours').textContent = totalHours.toFixed(1) + 'h';
+
+            updateCharts();
+        }
+
+        function renderHistory() {
+            const historyList = document.getElementById('historyList');
+            const recent = studyData.slice(0, 10);
+
+            if (recent.length === 0) {
+                historyList.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">Abhi koi study session nahi hai. Upar add kariye!</p>';
+                return;
+            }
+
+            historyList.innerHTML = recent.map(entry => `
+                <div class="history-item">
+                    <div>
+                        <div class="history-date">${formatDate(new Date(entry.date))}</div>
+                        <div style="color: #666; font-size: 0.9em;">${entry.subject}</div>
+                    </div>
+                    <div class="history-details">
+                        <div class="history-hours">${entry.hours.toFixed(1)}h</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function initCharts() {
+            const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+            dailyChart = new Chart(dailyCtx, {
+                type: 'line',
+                data: { datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: value => value + 'h' } }
+                    }
+                }
+            });
+
+            const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+            weeklyChart = new Chart(weeklyCtx, {
+                type: 'bar',
+                data: { datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: value => value + 'h' } }
+                    }
+                }
+            });
+        }
+
+        function updateCharts() {
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+            const dailyLabels = [];
+            const dailyData = [];
+            
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                dailyLabels.push(formatDateShort(date));
+                
+                const dayHours = studyData
+                    .filter(entry => entry.date === dateStr)
+                    .reduce((sum, entry) => sum + entry.hours, 0);
+                dailyData.push(dayHours);
+            }
+
+            dailyChart.data.labels = dailyLabels;
+            dailyChart.data.datasets = [{
+                label: 'Hours',
+                data: dailyData,
+                borderColor: '#4facfe',
+                backgroundColor: 'rgba(79, 172, 254, 0.1)',
+                tension: 0.4,
+                fill: true
+            }];
+            dailyChart.update();
+
+            const weekLabels = [];
+            const weekData = [];
+            
+            for (let i = 11; i >= 0; i--) {
+                const weekStart = new Date();
+                weekStart.setDate(weekStart.getDate() - (weekStart.getDay() || 7) + 1 - i * 7);
+                weekLabels.push(`Week ${12-i}`);
+                
+                const weekEnd = new Date(weekStart);
+                weekEnd.setDate(weekEnd.getDate() + 6);
+                
+                const weekHours = studyData
+                    .filter(entry => {
+                        const entryDate = new Date(entry.date);
+                        return entryDate >= weekStart && entryDate <= weekEnd;
+                    })
+                    .reduce((sum, entry) => sum + entry.hours, 0);
+                weekData.push(weekHours);
+            }
+
+            weeklyChart.data.labels = weekLabels;
+            weeklyChart.data.datasets = [{
+                label: 'Hours',
+                data: weekData,
+                backgroundColor: '#4facfe',
+                borderColor: '#3b82f6',
+                borderRadius: 8
+            }];
+            weeklyChart.update();
+        }
+
+        function saveData() {
+            localStorage.setItem('studyData', JSON.stringify(studyData));
+        }
+
+        function clearAllData() {
+            if (confirm('Kya aap sure hai? Sab data delete ho jayega!')) {
+                studyData = [];
+                saveData();
+                updateStats();
+                renderHistory();
+                alert('Sab data clear ho gaya!');
+            }
+        }
+
+        function formatDate(date) {
+            return date.toLocaleDateString('hi-IN', { 
+                weekday: 'short', 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        }
+
+        function formatDateShort(date) {
+            return date.toLocaleDateString('hi-IN', { 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        }
+    </script>
+</body>
+</html>
